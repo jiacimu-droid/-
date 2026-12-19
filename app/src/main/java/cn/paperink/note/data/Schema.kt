@@ -15,7 +15,7 @@ enum class Pattern(val title: String) {
     BLANK("空白"), WIDE("宽横线"), RULED("中横线"), NARROW("窄横线"), GRID("方格"), DOTS("点阵"),
     CORNELL("康奈尔"), COMPARE("双栏对比"), TASKS("待办清单"), REVIEW("艾宾浩斯复习表")
 }
-enum class Brush(val title: String) { PEN("钢笔"), BALL("圆珠笔"), HIGHLIGHT("荧光笔"), PENCIL("铅笔") }
+enum class Brush(val title: String) { PEN("钢笔"), BALL("圆珠笔"), HIGHLIGHT("荧光笔"), PENCIL("铅笔"), CALLIGRAPHY("行书笔") }
 enum class Kind { STROKE, IMAGE, TEXT }
 
 @Entity(tableName = "entries", indices = [Index("parent"), Index("remoteSource")])
