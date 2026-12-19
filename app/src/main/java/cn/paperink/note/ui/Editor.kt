@@ -83,37 +83,13 @@ enum class Panel { PAGES, PAPER, INSERT, MARK, VIEW, MENU, SPLIT, PEN, ERASER, C
     }
     Column(Modifier.fillMaxSize()) {
         if (!compact) {
-            BoxWithConstraints {
-                val large = maxWidth >= 660.dp
-                Row(Modifier.fillMaxWidth().height(54.dp).padding(horizontal = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Action(Icons.AutoMirrored.Outlined.ArrowBack, "返回资料库") { session.leave() }
-                    Text(book?.name.orEmpty(), Modifier.weight(1f).padding(horizontal = 6.dp), fontWeight = FontWeight.SemiBold,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 17.sp)
-                    if (large) {
-                        Action(Icons.AutoMirrored.Outlined.Undo, "撤销", enabled = history.undo > 0 && !read) { desk.select(emptyList()); store.undo() }
-                        Action(Icons.AutoMirrored.Outlined.Redo, "重做", enabled = history.redo > 0 && !read) { desk.select(emptyList()); store.redo() }
-                        VerticalDivider(Modifier.height(20.dp))
-                        Action(if (page?.bookmark.isNullOrBlank()) Icons.Outlined.BookmarkBorder else Icons.Outlined.Bookmark,
-                            "目录书签", enabled = !read) { panel = Panel.MARK }
-                    }
-                    Action(Icons.Outlined.GridView, "页面管理与目录") { panel = Panel.PAGES }
-                    Action(Icons.Outlined.VerticalSplit, "双开分屏", desk.right != null) { panel = Panel.SPLIT }
-                    if (large) Action(Icons.AutoMirrored.Outlined.MenuBook, "浏览与缩放") { panel = Panel.VIEW }
-                    Action(if (read) Icons.Outlined.Lock else Icons.Outlined.Visibility, "纯阅读", read) {
-                        desk.use(if (read) Tool.PEN else Tool.READ)
-                    }
-                    Action(Icons.Outlined.MoreHoriz, "更多") { panel = Panel.MENU }
-                    Action(Icons.Outlined.KeyboardArrowUp, "收起工具栏") { compact = true }
-                }
-            }
-            HorizontalDivider()
-            if (!read) {
-                Row(Modifier.fillMaxWidth().background(CanvasWhite).horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    if (androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width < with(LocalDensity.current) { 660.dp.toPx() }) {
-                        Action(Icons.AutoMirrored.Outlined.Undo, "撤销", enabled = history.undo > 0) { desk.select(emptyList()); store.undo() }
-                        Action(Icons.AutoMirrored.Outlined.Redo, "重做", enabled = history.redo > 0) { desk.select(emptyList()); store.redo() }
-                    }
+            Row(Modifier.fillMaxWidth().background(CanvasWhite).height(48.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Action(Icons.AutoMirrored.Outlined.ArrowBack, "返回资料库") { session.leave() }
+                Text(book?.name.orEmpty(), Modifier.widthIn(max = 100.dp).padding(horizontal = 4.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
+                Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+                    Action(Icons.AutoMirrored.Outlined.Undo, "撤销", enabled = history.undo > 0 && !read) { desk.select(emptyList()); store.undo() }
+                    Action(Icons.AutoMirrored.Outlined.Redo, "重做", enabled = history.redo > 0 && !read) { desk.select(emptyList()); store.redo() }
+                    if (!read) {
                     PenBox(desk, pens) { pen = it; panel = Panel.PEN }
                     VerticalDivider(Modifier.height(26.dp).padding(horizontal = 7.dp))
                     Action(Icons.Outlined.AutoFixNormal, "橡皮擦 · 再点设置", desk.tool == Tool.ERASER) {
@@ -129,10 +105,17 @@ enum class Panel { PAGES, PAPER, INSERT, MARK, VIEW, MENU, SPLIT, PEN, ERASER, C
                     Action(Icons.Outlined.TouchApp, "手指书写", desk.finger) {
                         desk.finger = !desk.finger
                         store.prefs.edit().putBoolean("finger", desk.finger).apply()
-                        store.notify(if (desk.finger) "手指可书写，双指可缩放和平移" else "仅手写笔书写，手指用于浏览")
+                        store.notify(if (desk.finger) "手指可书写，双指可缩放和平移" else "仅手写笔书写，手指不会移动画布")
                     }
+                    }
+                    Action(Icons.Outlined.VerticalSplit, "双开分屏", desk.right != null) { panel = Panel.SPLIT }
+                    Action(if (read) Icons.Outlined.Lock else Icons.Outlined.Visibility, "纯阅读", read) { desk.use(if (read) Tool.PEN else Tool.READ) }
                 }
+                Action(Icons.Outlined.GridView, "页面管理与目录") { panel = Panel.PAGES }
+                Action(Icons.Outlined.MoreHoriz, "更多") { panel = Panel.MENU }
+                Action(Icons.Outlined.KeyboardArrowUp, "收起工具栏") { compact = true }
             }
+            HorizontalDivider()
         }
         if (desk.selected.isNotEmpty() && !read) SelectionBar(desk, show)
         BoxWithConstraints(Modifier.fillMaxSize()) {
