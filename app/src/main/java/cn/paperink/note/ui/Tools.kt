@@ -54,7 +54,7 @@ import kotlin.math.*
             }.clickable { if (selected) edit(p) else activate(p) },
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Icon(when (p.brush) {
-                Brush.PEN -> Icons.Outlined.Draw
+                Brush.PEN, Brush.CALLIGRAPHY -> Icons.Outlined.Draw
                 Brush.BALL -> Icons.Outlined.Edit
                 Brush.HIGHLIGHT -> Icons.Outlined.BorderColor
                 Brush.PENCIL -> Icons.Outlined.Create
