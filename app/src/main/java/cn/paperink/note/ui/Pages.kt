@@ -178,6 +178,7 @@ private val thumbnailPermits = kotlinx.coroutines.sync.Semaphore(2)
                     if (template) {
                         withContext(Dispatchers.Main) { source = loaded; index = 0; replaceBase = true }
                     } else {
+                        withContext(Dispatchers.Main) { pane.pendingPage = loaded.firstOrNull()?.id }
                         store.insert(pane.book, page.id, after, loaded)
                         withContext(Dispatchers.Main) { close() }
                     }
@@ -192,7 +193,11 @@ private val thumbnailPermits = kotlinx.coroutines.sync.Semaphore(2)
                 return if (replaceBase) changed.copy(background = base?.background, pdfIndex = base?.pdfIndex ?: -1,
                     pattern = if (base != null) Pattern.BLANK else p.pattern) else changed
             }
-            if (insert) store.insert(pane.book, page.id, after, listOf(update(p)))
+            if (insert) {
+                val created = update(p)
+                pane.pendingPage = created.id
+                store.insert(pane.book, page.id, after, listOf(created))
+            }
             else store.paper(pane.book, if (all) null else setOf(page.id), ::update)
             close()
         }, width = 525) {
