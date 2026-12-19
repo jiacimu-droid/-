@@ -6,6 +6,7 @@ import cn.paperink.note.data.*
 enum class Tool { PEN, ERASER, LASSO, TEXT, READ }
 enum class Fit { WIDTH, PAGE }
 class Pane(val book: String, start: String? = null) {
+    var pendingPage: String? = null
     var view: BookView? = null
     var pageId by mutableStateOf(start)
     var index by mutableIntStateOf(0)
