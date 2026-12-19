@@ -44,6 +44,7 @@ fun diameter(type: Brush, width: Float, point: Pt, previous: Pt?): Float {
     val speed = if (previous == null) 0f else point.distance(previous) / max(1, point.time - previous.time)
     return width * when (type) {
         Brush.PEN -> (.23f + sqrt(pressure) * 1.05f) / (1f + .18f * min(speed, 3f))
+        Brush.CALLIGRAPHY -> if (previous == null) .22f else (.24f + sqrt(pressure) * 1.1f) / (1f + .65f * min(speed, 5f))
         Brush.PENCIL -> .4f + pressure * .75f
         else -> 1f
     }
