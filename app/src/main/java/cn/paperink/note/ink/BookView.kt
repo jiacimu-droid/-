@@ -98,7 +98,9 @@ class BookView(context: Context, val pane: Pane, val desk: Desk) : View(context)
     fun show(next: List<Page>) {
         if (next == pages || next.isEmpty()) return
         val before = pages
-        val index = next.indexOfFirst { it.id == pane.pageId }.takeIf { it >= 0 } ?: min(pane.index, next.lastIndex)
+        val requested = pane.pendingPage?.let { id -> next.indexOfFirst { it.id == id } } ?: -1
+        if (requested >= 0) pane.pendingPage = null
+        val index = next.indexOfFirst { it.id == (if (requested >= 0) next[requested].id else pane.pageId) }.takeIf { it >= 0 } ?: min(pane.index, next.lastIndex)
         val geometry = before.size != next.size || next.indices.any {
             val a = before[it]; val b = next[it]
             a.w != b.w || a.h != b.h || a.id != b.id
