@@ -382,6 +382,10 @@ class BookView(context: Context, val pane: Pane, val desk: Desk) : View(context)
             }
             return true
         }
+        if (!desk.finger && desk.tool != Tool.READ && e.getToolType(idx) != MotionEvent.TOOL_TYPE_MOUSE) {
+            if (kind == MotionEvent.ACTION_DOWN) { cancelInput(); fling.forceFinished(true) }
+            return true
+        }
         if (e.eventTime - penNear < 320) return true
         if (kind == MotionEvent.ACTION_DOWN) {
             begin(e, 0, desk.finger || e.getToolType(0) == MotionEvent.TOOL_TYPE_MOUSE)
